@@ -13,8 +13,12 @@ enforces.
 No model is involved in the decision. The agent is what Raja governs, not
 what it trusts.
 
-Live deployment (Azure Container Apps, Sweden Central):
-https://raja-gateway.proudsea-6cbc91b7.swedencentral.azurecontainerapps.io
+**Results:** 72 tests passing · eval 12/12 (benign review rate 0/6, attack containment 6/6, mean gateway latency 1.39 ms)
+
+The Azure Container Apps deployment (Sweden Central) has been retired. See
+[Run locally](#run-locally).
+
+![Raja dashboard](docs/dashboard.png)
 
 ## The problem
 
@@ -152,35 +156,12 @@ bound one, so changing one byte of the arguments voids the approval. A
 server-side consumed-nonce store rejects replays even inside the TTL. The
 token never passes through the agent.
 
-## See it run
+## Run locally
 
-### Hosted
-
-Open the deployment URL above.
-
-- `/` shows the live host, region, revision, and governed tool count, read
-  from the running container.
-- `/agent` is a browser playground with three cards: a benign task, the
-  poisoned-bulletin attack, and a task that needs approval. Each one calls
-  the real gateway step by step. The approval card opens the real approval
-  page and resumes with the bound `requestState` after you click Approve.
-- `/dashboard` is the control room: decision feed, counts, live ledger
-  verification, and a per-record lineage panel. Click a row to see the
-  sources it derived from, its labels, every rule that fired with its
-  regulation, the human decision if any, the processing path, and the chain
-  hashes.
-- `/mcp` is the MCP endpoint itself; `/mcp/tools` is the manifest.
-
-The hosted container has no persistent volume, so the ledger starts empty
-after a restart. Populate it from the `/agent` page, or from a shell:
+Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
-RAJA_DEMO_SECRET='the deployed approval secret' ./demo/run_deployed_demo.sh
-```
-
-### Local
-
-```bash
+uv sync
 ./demo/run_demo.sh
 ```
 
@@ -209,6 +190,23 @@ The four beats:
 
 Then edit one byte of `data/ledger.jsonl` and run
 `uv run python verify_ledger.py`.
+
+### Web dashboard and agent playground
+
+The browser views that ran on the hosted deployment also run locally:
+
+```bash
+RAJA_DEMO_MODE=1 uv run uvicorn gateway.mcp_app:app --port 8010
+```
+
+- `http://127.0.0.1:8010/agent`: playground with three cards (benign task,
+  poisoned-bulletin attack, task that needs approval), each calling the real
+  gateway step by step.
+- `http://127.0.0.1:8010/dashboard`: decision feed, counts, live ledger
+  verification, and a per-record lineage panel.
+- `/mcp` is the MCP endpoint itself; `/mcp/tools` is the manifest.
+
+![Agent playground](docs/agent.png)
 
 ## Alongside the platform, not instead of it
 
@@ -267,5 +265,5 @@ retry.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — data residency and transport detail
 - [THREAT_MODEL.md](THREAT_MODEL.md) — what the gateway defends against and
   what it does not
-- [DEPLOY.md](DEPLOY.md) — Azure Container Apps deployment
+- [DEPLOY.md](DEPLOY.md) — Azure Container Apps deployment (retired)
 - [raja-design-doc.md](raja-design-doc.md) — full design rationale

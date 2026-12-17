@@ -126,8 +126,8 @@ number where it broke.
 ## Where the data lives
 
 Raw tool payloads, the taint index, the approval store, and the ledger stay
-with the gateway. On site that is the local edge; in the hosted demo it is
-one container in Sweden Central. Each ledger record carries its
+with the gateway. On site that is the local edge; in the retired hosted demo
+it was one container in Sweden Central. Each ledger record carries its
 `processing_path` so the answer to "where was this processed" is in the
 record, not in a slide.
 
